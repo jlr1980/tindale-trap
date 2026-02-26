@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tindale Trap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#090d12; --bg2:#0e1319; --bg3:#141a24; --surface:#182030;
+  --border:#1e2d40; --border2:#2a3d55; --text:#b8c8d8; --text2:#7a8fa0;
+  --text3:#4d6070; --white:#e4ecf4;
+  --teal:#0d9da0; --teal2:#12c4c8; --teal-d:rgba(13,157,160,0.12);
+  --red:#c44040; --red2:#e05555; --red-d:rgba(196,64,64,0.12);
+  --amber:#c49a40; --amber-d:rgba(196,154,64,0.12);
+  --green:#3a9e6e; --green-d:rgba(58,158,110,0.12);
+  --gold:#d4a847;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'DM Sans',-apple-system,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14.5px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;min-height:100vh}
+
+.header{border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;background:var(--bg2);position:sticky;top:0;z-index:100}
+.header-title{font-family:var(--serif);font-size:1.4rem;color:var(--white);letter-spacing:0.01em}
+.header-sub{font-size:0.7rem;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-top:0.15rem}
+.header-right{display:flex;gap:0.6rem;align-items:center}
+.badge{font-family:var(--mono);font-size:0.65rem;color:var(--gold);background:rgba(212,168,71,0.1);padding:0.2rem 0.5rem;border-radius:3px;border:1px solid rgba(212,168,71,0.25)}
+
+.nav{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 2rem;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:56px;z-index:99}
+.nav a{padding:0.55rem 0.85rem;font-size:0.7rem;font-weight:500;color:var(--text3);text-decoration:none;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;letter-spacing:0.03em}
+.nav a:hover{color:var(--text)}
+.nav a.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+.main{max-width:1440px;margin:0 auto}
+section{padding:2.5rem 2rem 1.5rem;border-bottom:1px solid var(--border)}
+section:last-child{border-bottom:none;padding-bottom:4rem}
+
+.stitle{font-family:var(--serif);font-size:1.5rem;color:var(--white);margin-bottom:0.3rem}
+.ssub{font-size:0.82rem;color:var(--text2);margin-bottom:1.5rem;max-width:700px;line-height:1.7}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1rem}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1.1rem}
+.card-t{font-size:0.7rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.7rem}
+
+.stat{text-align:center;padding:0.8rem}
+.stat-v{font-family:var(--mono);font-size:1.6rem;font-weight:700;color:var(--white);line-height:1.2}
+.stat-v.danger{color:var(--red2)}.stat-v.warning{color:var(--amber)}.stat-v.safe{color:var(--green)}.stat-v.gold{color:var(--gold)}
+.stat-l{font-size:0.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-top:0.2rem}
+
+.cc{position:relative;width:100%;height:300px;margin:0.5rem 0}
+canvas{width:100%!important;height:100%!important}
+
+.prose{max-width:640px}.prose p{font-size:0.82rem;color:var(--text2);line-height:1.8;margin-bottom:0.7rem}.prose strong{color:var(--text)}.prose em{color:var(--gold);font-style:normal}
+
+.eq{font-family:var(--mono);font-size:0.85rem;color:var(--gold);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.8rem 1.2rem;margin:0.8rem 0;line-height:1.8;overflow-x:auto}
+.eq .label{color:var(--text3);font-size:0.7rem}
+.eq .highlight{color:var(--teal2)}
+.eq .new{color:var(--green);font-weight:500}
+
+.sg{padding:0.3rem 0}
+.sl{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.1rem}
+.sn{font-size:0.78rem;font-weight:500;color:var(--text)}
+.sv{font-family:var(--mono);font-size:0.78rem;font-weight:500;color:var(--gold);min-width:3rem;text-align:right}
+.sm{font-size:0.58rem;color:var(--text3);margin-bottom:0.1rem}
+input[type="range"]{-webkit-appearance:none;width:100%;height:3px;background:var(--border2);border-radius:2px;outline:none;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--gold);border-radius:50%;border:2px solid var(--bg);cursor:pointer}
+
+.btn{font-family:var(--sans);font-size:0.75rem;font-weight:600;padding:0.45rem 0.9rem;border-radius:4px;border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;transition:all 0.2s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn-p{background:var(--gold);border-color:var(--gold);color:var(--bg)}.btn-p:hover{background:#e0b84f}
+
+.preset-card{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:0.7rem 0.8rem;cursor:pointer;transition:all 0.2s}
+.preset-card:hover{border-color:var(--gold)}
+.preset-card.active{border-color:var(--gold);background:rgba(212,168,71,0.08)}
+.preset-name{font-size:0.8rem;font-weight:600;color:var(--white);margin-bottom:0.2rem}
+.preset-desc{font-size:0.65rem;color:var(--text3);line-height:1.5}
+
+.qbox{text-align:center;padding:2.5rem 2rem;border:1px solid var(--border);border-radius:8px;background:linear-gradient(135deg,var(--bg2),var(--surface));max-width:700px;margin:2rem auto}
+.qtxt{font-family:var(--serif);font-size:1.3rem;color:var(--white);line-height:1.6;margin-bottom:0.8rem}
+.qsub{font-size:0.82rem;color:var(--text2);line-height:1.7}
+
+.legend{display:flex;gap:1rem;margin-top:0.5rem;flex-wrap:wrap}
+.legend-i{display:flex;align-items:center;gap:0.3rem;font-size:0.65rem;color:var(--text2)}
+.legend-d{width:20px;height:3px;border-radius:2px}
+
+.sso{display:flex;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.sso-o{padding:0.35rem 0.65rem;font-size:0.65rem;font-weight:500;color:var(--text3);cursor:pointer;background:var(--surface);border-right:1px solid var(--border);transition:all 0.2s}
+.sso-o:last-child{border-right:none}.sso-o:hover{color:var(--text)}.sso-o.active{background:rgba(212,168,71,0.1);color:var(--gold)}
+
+table.meth{width:100%;border-collapse:collapse;font-size:0.72rem}
+table.meth th{text-align:left;padding:0.5rem;color:var(--text2);border-bottom:1px solid var(--border);font-weight:600}
+table.meth td{padding:0.5rem;border-bottom:1px solid var(--border);color:var(--text)}
+table.meth td.mono{font-family:var(--mono);color:var(--gold)}
+
+.sim-st{font-family:var(--mono);font-size:0.65rem;color:var(--text3);margin-left:0.8rem}
+
+.holon-row{display:flex;align-items:center;padding:0.5rem 0.6rem;margin-bottom:0.3rem;border-radius:4px;border-left:3px solid var(--border)}
+.holon-label{font-size:0.72rem;font-weight:600;color:var(--text);min-width:120px}
+.holon-bar-bg{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:0 0.8rem}
+.holon-bar{height:100%;border-radius:4px;transition:width 0.5s}
+.holon-val{font-family:var(--mono);font-size:0.7rem;min-width:40px;text-align:right}
+
+@media(max-width:1000px){.g2,.g3,.g4{grid-template-columns:1fr}section{padding:1.5rem 1rem 1rem}.header{padding:0.8rem 1rem}.nav{padding:0 1rem}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="header-title">The Tindale Trap</div>
+    <div class="header-sub">Central Banking Structural Contradiction Model &middot; Dynamic System Analysis</div>
+  </div>
+  <div class="header-right">
+    <span class="badge">30-Year Horizon</span>
+    <span class="badge">Dual Mandate Comparison</span>
+    <span class="badge">Draft v0.1</span>
+  </div>
+</div>
+
+<nav class="nav" id="nav">
+  <a href="#mandate">The Mandate</a>
+  <a href="#divergence">The Divergence</a>
+  <a href="#shock">Shock Test</a>
+  <a href="#alternative">The Alternative</a>
+  <a href="#holonic">Holonic Transmission</a>
+  <a href="#question">The Question</a>
+</nav>
+
+<div class="main">
+
+<!-- ============ THE MANDATE ============ -->
+<section id="mandate">
+  <div class="stitle">The Current Mandate</div>
+  <div class="ssub">Central banks optimise for price stability and employment. This loss function has governed monetary policy for decades. The model below formalises what happens when that optimisation runs for thirty years.</div>
+
+  <div class="g2" style="margin-bottom:1.2rem">
+    <div class="card">
+      <div class="card-t">The Loss Function</div>
+      <div class="eq">
+        <div class="label">Current Mandate:</div>
+        L = (&#960; - &#960;*)<sup>2</sup> + <span class="highlight">&#955;</span>(u - u*)<sup>2</sup>
+        <br><br>
+        <div class="label">Proposed Revision (Tindale):</div>
+        L' = (&#960; - &#960;*)<sup>2</sup> + &#955;(u - u*)<sup>2</sup> + <span class="new">&#956;(K<sub>r</sub>/K<sub>f</sub> - &#961;*)<sup>2</sup></span> + <span class="new">&#957;(dS/dt - s*)<sup>2</sup></span>
+      </div>
+      <div class="prose">
+        <p>The current mandate contains <strong>two terms</strong>: inflation and employment. The central bank sets interest rates to minimise this function. Every rate decision, every programme of quantitative easing, every forward guidance statement is the reaction function derived from this optimisation.</p>
+        <p>The proposed revision adds <strong>two terms</strong>: <em>&#956;</em> penalises the divergence between real and financial capital, and <em>&#957;</em> penalises substrate degradation. When these weights are zero, the central bank is blind to industrial depth and institutional health. When they are positive, policy must account for them.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">The Mechanism</div>
+      <div class="prose">
+        <p>When the central bank optimises for inflation and employment alone, it cuts rates during stress. Low rates channel capital toward <strong>financial assets</strong> (K<sub>f</sub>) rather than <strong>real/industrial capital</strong> (K<sub>r</sub>). This produces financial stability in the short run.</p>
+        <p>Over time, the ratio K<sub>r</sub>/K<sub>f</sub> declines. Industrial depth thins. Supply chain resilience weakens. The material base that ultimately supports currency credibility erodes beneath an expanding financial superstructure.</p>
+        <p><strong>The trap:</strong> monetary stability coexists with the gradual erosion of industrial depth. The system appears healthy by every financial metric while the real economy that backs those metrics slowly hollows out. When an external shock arrives, the absorption capacity is no longer there.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="card-t">Scenario Presets</div>
+    <div class="g4" id="preset-grid"></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Structural Parameters</div>
+      <div id="sliders-structural"></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Revised Mandate Weights</div>
+      <div id="sliders-revised"></div>
+      <div style="margin-top:0.8rem">
+        <div class="card-t">Shock Configuration</div>
+        <div id="sliders-shock"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.2rem;display:flex;gap:0.8rem;align-items:center">
+    <button class="btn-p btn" id="btn-run">Run Simulation</button>
+    <button class="btn" id="btn-reroll">Re-run</button>
+    <span class="sim-st" id="sim-status"></span>
+  </div>
+</section>
+
+<!-- ============ THE DIVERGENCE ============ -->
+<section id="divergence">
+  <div class="stitle">The Divergence</div>
+  <div class="ssub">Under the current mandate, financial capital grows while real capital stagnates. The gap widens invisibly until stress reveals it. The left panel shows the current mandate. The right shows the revised mandate running simultaneously.</div>
+
+  <div class="g3" style="margin-bottom:1.2rem">
+    <div class="card stat"><div class="stat-v gold" id="stat-ratio">--</div><div class="stat-l">K<sub>r</sub>/K<sub>f</sub> Ratio at Year 30 (Current)</div></div>
+    <div class="card stat"><div class="stat-v" id="stat-ratio-rev">--</div><div class="stat-l">K<sub>r</sub>/K<sub>f</sub> Ratio at Year 30 (Revised)</div></div>
+    <div class="card stat"><div class="stat-v" id="stat-reserve">--</div><div class="stat-l">Reserve Credibility Gap</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Current Mandate: Capital Trajectories</div>
+      <div class="cc"><canvas id="chart-current-capital"></canvas></div>
+      <div class="legend">
+        <div class="legend-i"><div class="legend-d" style="background:var(--gold)"></div>Financial Capital (K<sub>f</sub>)</div>
+        <div class="legend-i"><div class="legend-d" style="background:var(--teal)"></div>Real Capital (K<sub>r</sub>)</div>
+        <div class="legend-i"><div class="legend-d" style="background:var(--red);opacity:0.5"></div>Shock</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">Revised Mandate: Capital Trajectories</div>
+      <div class="cc"><canvas id="chart-revised-capital"></canvas></div>
+      <div class="legend">
+        <div class="legend-i"><div class="legend-d" style="background:var(--gold)"></div>Financial Capital (K<sub>f</sub>)</div>
+        <div class="legend-i"><div class="legend-d" style="background:var(--teal)"></div>Real Capital (K<sub>r</sub>)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:1.2rem">
+    <div class="card">
+      <div class="card-t">K<sub>r</sub>/K<sub>f</sub> Ratio Over Time</div>
+      <div class="cc"><canvas id="chart-ratio"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Reserve Credibility</div>
+      <div class="cc"><canvas id="chart-reserve"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHOCK TEST ============ -->
+<section id="shock">
+  <div class="stitle">Shock Absorption Test</div>
+  <div class="ssub">The same external shock produces different outcomes depending on when it arrives. Early in the divergence, the system absorbs it. Late, when real capital has thinned, absorption capacity is gone. The trap has sprung.</div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Shock Impact by Timing (Current Mandate)</div>
+      <div class="cc"><canvas id="chart-shock"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Why Timing Matters</div>
+      <div class="prose">
+        <p>At <strong>Year 5</strong>, real capital is still near its starting level. Industrial depth provides absorption capacity. The shock hurts but the system recovers.</p>
+        <p>At <strong>Year 15</strong>, the ratio has declined substantially. The same shock hits a thinner industrial base. Recovery is slower and incomplete.</p>
+        <p>At <strong>Year 25</strong>, real capital has been hollowed out by decades of financialisation. The shock triggers the "abrupt adjustment" in reserve credibility that Craig describes. <strong>The shock is the same. The vulnerability is manufactured by the mandate itself.</strong></p>
+        <p>The revised mandate produces a different curve. By maintaining industrial depth, it preserves absorption capacity at every point. The same shock produces less damage because the system it hits is more resilient.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE ALTERNATIVE ============ -->
+<section id="alternative">
+  <div class="stitle">The Alternative Mandate</div>
+  <div class="ssub">When the loss function changes, the reaction function changes. Asset pricing, sovereign spreads, industrial investment incentives, and reserve currency dynamics all reprice around the new rule set.</div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Substrate Health: Current vs Revised</div>
+      <div class="cc"><canvas id="chart-substrate"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Interest Rate Path: Current vs Revised</div>
+      <div class="cc"><canvas id="chart-rates"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:1.2rem">
+    <div class="card">
+      <div class="card-t">What the Revised Mandate Produces</div>
+      <div class="prose">
+        <p>The additional terms force the central bank to <strong>resist excessive accommodation</strong> when it would channel capital away from real investment. Rates stay higher than under the current mandate during financial stress, which feels contractionary in the short run.</p>
+        <p>Over time, this produces a smaller financial sector but a deeper industrial base. The K<sub>r</sub>/K<sub>f</sub> ratio stabilises rather than declining. Substrate health is maintained. Reserve credibility holds because the material base that supports it is preserved.</p>
+        <p>The cost is <strong>higher short-term volatility</strong>. The benefit is <strong>structural resilience</strong>. The central bank accepts more turbulence in exchange for a system that can absorb shocks without the trap dynamics that emerge under the current mandate.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">GDP Trajectory: Current vs Revised</div>
+      <div class="cc"><canvas id="chart-gdp"></canvas></div>
+      <div class="prose" style="margin-top:0.5rem">
+        <p><strong>Note the crossover.</strong> The current mandate produces higher GDP initially but the revised mandate overtakes it as industrial depth compounds. Financial growth without material backing is borrowed from the future.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOLONIC TRANSMISSION ============ -->
+<section id="holonic">
+  <div class="stitle">Holonic Transmission</div>
+  <div class="ssub">The national-level divergence does not stay at the national level. Constraint propagates through every holon: upward to reserve systems and bloc architecture, downward to communities, families, and individuals. The structure is not a ladder. It is a continuous surface.</div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Current Mandate: Holonic Health at Year 30</div>
+      <div id="holon-current"></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Revised Mandate: Holonic Health at Year 30</div>
+      <div id="holon-revised"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <div class="card-t">Holonic Health Over Time (Current Mandate)</div>
+    <div class="cc" style="height:350px"><canvas id="chart-holonic"></canvas></div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <div class="prose">
+      <p>The holonic nesting spans from physics and ecology at the widest boundary through global systems, blocs, nations, regions, communities, families, and individuals. Each level is simultaneously whole and part. <strong>Constraint and resilience propagate through all levels simultaneously.</strong></p>
+      <p>When national industrial depth thins under the current mandate, the effects cascade in both directions. <em>Downward:</em> state and regional fiscal capacity contracts as the tax base erodes. Communities lose economic anchors. Family financial security degrades. Individual adaptive capacity narrows. <em>Upward:</em> bloc trade architecture weakens as member nations lose productive capacity. Global reserve credibility erodes as the material backing for reserve currencies thins.</p>
+      <p>The Mobius insight: this is not a hierarchy where you fix the top and the bottom follows. It is a continuous surface where <strong>intervention at any level changes the dynamics at every other level</strong>. A community-level investment in industrial resilience propagates upward through regional fiscal health to national capacity to reserve credibility. The intervention is local. The effect is systemic.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE QUESTION ============ -->
+<section id="question">
+  <div style="min-height:50vh;display:flex;flex-direction:column;justify-content:center">
+    <div class="qbox">
+      <div class="qtxt">The mandate optimises for stability.<br>The trap is that stability erodes its own foundation.</div>
+      <div class="qsub">At what parameter values does the current mandate produce a system that remains resilient to the shocks we know are coming?</div>
+      <div style="margin-top:1.2rem;display:flex;justify-content:center;gap:2rem">
+        <div><div class="stat-v gold" id="q-ratio">--</div><div class="stat-l">K<sub>r</sub>/K<sub>f</sub> at Year 30</div></div>
+        <div><div class="stat-v" id="q-reserve">--</div><div class="stat-l">Reserve Credibility</div></div>
+      </div>
+      <div style="margin-top:1.2rem;font-size:0.78rem;color:var(--text3);line-height:1.7;max-width:500px;margin-left:auto;margin-right:auto">
+        If the ratio declines under every plausible parameterisation, the contradiction is structural. The mandate itself is the source of fragility.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;max-width:700px;margin-left:auto;margin-right:auto">
+      <div class="prose" style="max-width:100%">
+        <p>This model formalises a claim: the present central banking mandate produces a structural misallocation of capital over long horizons. It optimises for near-term financial stability while progressively weakening the material and industrial base that ultimately supports currency credibility and sovereign balance sheets.</p>
+        <p>The model is parameterised and transparent. Adjust any input, introduce shocks, and observe regime transitions. It is <strong>designed to be interrogated, not accepted on authority</strong>.</p>
+        <p>The argument is that central banking globally would eventually adapt once the structural contradiction becomes visible and measurable. This model makes it visible. The companion <strong>Systemic Risk Projection Model</strong> shows the consequences. The question of what to build while the system adapts is addressed in the deployment architecture.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
